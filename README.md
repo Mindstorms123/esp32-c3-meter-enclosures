@@ -1,0 +1,66 @@
+# Gas- & Wärmezähler-Gehäuse für ESP32-C3 Super Mini (Klick-Verschluss, ohne Kleben)
+
+Parametrische **3D-Druck-Gehäuse (OpenSCAD + fertige `.3mf`)** und **ESPHome-Konfigurationen** für:
+- **Gaszähler `BK-G4 M`** (`NG-4701BM0443` / `DIN EN 1359:2007`, `1 imp ≙ 0,01 m³`) mit **`Meder MK04-1A71B`** Reed-Sensor
+- **Wärmezähler `Engelmann SensoStar E`** (bis zu 3×) mit **`Hichi IR-Lesekopf TTL`** (`Ø 27 mm` Platine) + **6× `Ø 5 × 2 mm` Neodym-Magneten** + klickbarer **`0,4 mm`-Schutz-Faceplate**
+- **ESP32-C3 Super Mini** Einzelgehäuse (Reserve / z. B. für Wasserzähler)
+
+> *English summary:* Support-free, glue-free, screwless parametric snap-fit enclosures (OpenSCAD + ready-to-print `.3mf`) for **BK-G4 M gas meters** (Standex-Meder `MK04-1A71B` reed sensor), **Engelmann SensoStar E heat meters** (Hichi TTL IR reader + 6× `Ø 5 × 2 mm` magnets + `0.4 mm` clip-on protective faceplate), and **ESP32-C3 Super Mini** boards with integrated hold-down ribs. Includes starter ESPHome YAML configs.
+
+---
+
+## Modelle (`scad/` & `3mf/`)
+
+| Datei (`.3mf` / `.scad`) | Zweck | Besonderheiten |
+|---|---|---|
+| `3mf/gas-zaehler-mit-esp32_klick.3mf`<br>`scad/gaszaehler-bk-g4-c3-supermini.scad` | **Gaszähler BK-G4 M** + C3 Super Mini + `MK04-1A71B` | Stufen-L-Form (`74,2 × 39,5 × 17,9 mm`) passgenau für die `NG-4701BM0443`-Einlass-Stufe, **5-Punkt-Klick-Deckel**, **45°-Tropfenloch** für M5-Schraube, USB-C frei rechts, ESP32-Niederhalter |
+| `3mf/Hichi_esp32_klick.3mf`<br>`scad/hichi-kombi-c3-supermini.scad` | **WMZ 1 Kombi-Gehäuse** (Hichi IR + C3 Super Mini) | `52,2 × 31,6 × 12,4 mm`, 6× `Ø 5 × 2 mm` Magnete, **klickbare `0,4 mm`-Schutz-Faceplate**, 4× Klick-Deckel, ESP32-Niederhalter, Schlitz für 2 weitere Hichi-Köpfe |
+| `3mf/Hichi_klick.3mf`<br>`scad/hichi-lesekopf-5mm-magnete.scad` | **Hichi IR Einzelkopf** (z. B. WMZ 2 & 3) | `Ø 31,6 mm`, 6× `Ø 5 × 2 mm` Magnete, **klickbare `0,4 mm`-Schutz-Faceplate** (`Ø 11,9 mm` Sichtfeld frei), 3× Klick-Deckel |
+| `3mf/esp32-c3-supermini_klick.3mf`<br>`scad/esp32-c3-supermini-gehaeuse.scad` | **ESP32-C3 Super Mini Einzelbox** | `26,4 × 22,2 × 12,9 mm`, 3× Klick-Deckel, Montagelaschen, ESP32-Niederhalter, dünne Antennenwand (`1,2 mm`) |
+
+*Alle `.scad`-Dateien funktionieren direkt im **MakerWorld Parametric Model Maker** (z. B. `magnet_h`, `gesamthoehe`, `schraube_d` oder `kabel_b` anpassbar) und mit OpenSCAD Desktop.*
+
+---
+
+## Teileliste / Bill of Materials
+
+| Bauteil | Maße / Hinweis | Bezugsquelle (Beispiel) |
+|---|---|---|
+| **Hichi IR-Lesekopf TTL** | `Ø 27 mm` Platine, `GND \| VCC \| RX \| TX`, `3,3 V` | [eBay-Artikel `314015558154`](https://www.ebay.de/itm/314015558154) |
+| **Standex-Meder `MK04-1A71B`** Reed-Sensor | `23,0 × 13,9 × 5,9 mm`, Schließer (Form A) | [eBay-Artikel `147738659094`](https://www.ebay.de/itm/147738659094) *(ggf. nach `MK04-1A71B` suchen, falls Link abläuft)* |
+| **ESP32-C3 Super Mini** | PCB `22,8 × 18,0 × 1,01 mm` (mit USB-C & Keramik-Antenne) | Handel / AliExpress / Amazon |
+| **Neodym-Magnete `Ø 5 × 2 mm`** | Bis zu 6× pro Hichi-Kopf *(oft reichen erst 3 Stück bei `120°`)* | Handel / Baumarkt / Amazon |
+| **M5-Schraube** (~15–20 mm) | Für den Gaszähler-Klemmarm (schneidet selbst ins PETG-Tropfenloch) | Baumarkt |
+
+---
+
+## Druckeinstellungen (getestet auf Bambu P1S)
+
+- **Material:** **PETG** *(wichtig für die 45°-Klick-Federzungen und Temperatur-/Spannungsbeständigkeit)*
+- **Farbe:** Vorzugsweise **dunkel / schwarz** bei den Hichi-IR-Köpfen (weniger Streulicht)
+- **Schichthöhe:** **`0,2 mm`** *(Faceplate = exakt 2 Schichten = `0,4 mm`)*
+- **Stützen (Supports):** **AUS** (alle Teile liegen flach auf `Z = 0`, alle Rastnasen/Nuten & Tropfenloch sind 45°)
+
+---
+
+## Verdrahtung & Sicherheit
+
+### Gaszähler (`esphome/gaszaehler.example.yaml`)
+- `MK04-1A71B` (Kabel auf ~8–10 cm kürzen) an **`GPIO4` + `GND`** (**Polung egal**).
+- ⚠️ **Den im Reed-Set beiliegenden weißen `MEDER M5`-Magneten nur auf dem Schreibtisch testen – niemals an den Gaszähler halten!**
+- Vor dem Hinzufügen ins Home-Assistant-Energie-Dashboard erst den realen Zählerstand über **`Zählerstand setzen`** eintragen.
+
+### Wärmezähler (`esphome/waermezaehler.example.yaml`)
+- **WMZ 1:** `TX → GPIO4`, `RX → GPIO5`, `VCC → 3V3`, `GND → GND`
+- **WMZ 2:** `TX → GPIO6`, `RX → GPIO7`, `VCC → 3V3`, `GND → GND`
+- **WMZ 3:** `TX → GPIO0`, `RX → GPIO1`, `VCC → 3V3`, `GND → GND`
+- ⚠️ **`VCC` zwingend an `3V3` (nicht `5V`!)**
+- ⚠️ **Laut Hichi-Datenblatt: `TX → TX` und `RX → RX` (nicht kreuzen!)**
+- Vorab prüfen, ob am SensoStar E **`radio on`** aktiv ist. Maximal 1× täglich abfragen, um die Zählerbatterie zu schonen.
+
+---
+
+## Lizenz / License
+
+- **3D-Modelle (`.scad`, `.3mf`):** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- **ESPHome-Beispielkonfigurationen (`esphome/*.yaml`):** MIT-Lizenz (siehe [`LICENSE`](LICENSE))

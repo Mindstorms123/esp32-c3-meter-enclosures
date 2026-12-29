@@ -1,0 +1,119 @@
+# Gaszähler BK-G4 M: 1 Impuls = 0,01 m³.
+# Hardware: ESP32-C3 Super Mini. Reed-Kontakt (Meder MK04-1A71B, Schließer, ohne Polung) zwischen GPIO4 und GND.
+esphome:
+  name: gaszaehler
+  friendly_name: Gaszähler
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: ESP32C3
+  framework:
+    type: esp-idf
+logger:
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_passwort
+wifi:
+  ssid: !secret wlan_name
+  password: !secret wlan_passwort
+  output_power: 8.5dB           # verhindert WLAN-Abbrüche bei vielen ESP32-C3-Super-Mini-Platinen
+preferences:
+  flash_write_interval: 10min   # schont den Flash; nach Stromausfall fehlen höchstens 10 Minuten
+
+globals:
+  - id: impulse
+    type: int
+    restore_value: true
+    initial_value: "0"          # Nach dem Flashen in Home Assistant über "Zählerstand setzen" angleichen!
+  - id: letzter
+    type: uint32_t
+    initial_value: "0"
+  - id: abstand
+    type: uint32_t
+    initial_value: "0"
+
+binary_sensor:
+  - platform: status
+    name: Verbunden
+    entity_category: diagnostic
+  - platform: gpio
+    id: reed
+    name: Kontakt
+    entity_category: diagnostic
+    pin:
+      number: GPIO4
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:                    # Prellen unterdrücken; bei 6 m³/h kommt höchstens alle 6 s ein Impuls
+      - delayed_on: 100ms
+      - delayed_off: 100ms
+    on_press:
+      - lambda: |-
+          const uint32_t jetzt = millis();
+          id(impulse) += 1;
+          if (id(letzter) != 0) {
+            id(abstand) = jetzt - id(letzter);
+            id(durchfluss).publish_state(36000.0f / id(abstand));
+          }
+          id(letzter) = jetzt;
+      - component.update: stand
+
+sensor:
+  - platform: template
+    id: stand
+    name: Zählerstand
+    unit_of_measurement: m³
+    device_class: gas
+    state_class: total_increasing
+    accuracy_decimals: 2
+    update_interval: 60s
+    lambda: return id(impulse) / 100.0f;
+  - platform: template
+    id: durchfluss
+    name: Durchfluss
+    unit_of_measurement: m³/h
+    device_class: volume_flow_rate
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: never
+  - platform: wifi_signal
+    name: WLAN
+    entity_category: diagnostic
+    update_interval: 5min
+  - platform: uptime
+    name: Laufzeit
+    entity_category: diagnostic
+    update_interval: 5min
+
+button:
+  - platform: restart
+    name: Neu starten
+    entity_category: diagnostic
+
+number:                         # zum Angleichen, falls der Stand einmal abweicht
+  - platform: template
+    id: korrektur
+    name: Zählerstand setzen
+    entity_category: config
+    unit_of_measurement: m³
+    min_value: 0
+    max_value: 99999.99
+    step: 0.01
+    mode: box
+    lambda: return id(impulse) / 100.0f;
+    set_action:
+      - lambda: id(impulse) = lroundf(x * 100.0f);
+      - component.update: stand
+
+interval:                       # bleibt der nächste Impuls aus, sinkt der Durchfluss und geht nach 10 min auf 0
+  - interval: 30s
+    then:
+      - lambda: |-
+          if (id(letzter) == 0) { if (!id(durchfluss).has_state()) id(durchfluss).publish_state(0); return; }
+          const uint32_t her = millis() - id(letzter);
+          if (her > 600000) { if (id(durchfluss).state != 0) id(durchfluss).publish_state(0); id(letzter) = 0; id(abstand) = 0; }
+          else if (id(abstand) != 0 && her > id(abstand)) id(durchfluss).publish_state(36000.0f / her);

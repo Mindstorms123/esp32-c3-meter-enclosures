@@ -1,0 +1,149 @@
+# Vorlage für ESP32-C3 Super Mini – bis zu 3× Wärmezähler (Engelmann SensoStar E, Typ S3)
+# WICHTIG:
+#   - Hichi IR-Lesekopf TTL zwingend an 3V3 (NICHT 5V!)
+#   - Laut Hichi-Datenblatt: TX auf TX und RX auf RX – NICHT kreuzen!
+#   - Abfrage höchstens 1x täglich (Batterielebensdauer der SensoStar E schonen!).
+#
+# Pinbelegung (Strapping-Pins GPIO2/8/9 & USB GPIO20/21 bleiben frei):
+#   - WMZ 1: TX = GPIO4, RX = GPIO5, VCC = 3V3, GND = GND
+#   - WMZ 2: TX = GPIO6, RX = GPIO7, VCC = 3V3, GND = GND
+#   - WMZ 3: TX = GPIO0, RX = GPIO1, VCC = 3V3, GND = GND
+
+esphome:
+  name: waermezaehler
+  friendly_name: Wärmezähler
+  on_boot:
+    priority: -10
+    then:
+      - lambda: |-
+          const gpio_num_t tx_idle[] = {GPIO_NUM_6, GPIO_NUM_0};
+          const gpio_num_t rx_idle[] = {GPIO_NUM_7, GPIO_NUM_1};
+          for (int i = 0; i < 2; i++) {
+            gpio_set_direction(tx_idle[i], GPIO_MODE_OUTPUT);
+            gpio_set_level(tx_idle[i], 1);
+            gpio_set_direction(rx_idle[i], GPIO_MODE_INPUT);
+            gpio_set_pull_mode(rx_idle[i], GPIO_PULLUP_ONLY);
+          }
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: ESP32C3
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_passwort
+
+wifi:
+  ssid: !secret wlan_name
+  password: !secret wlan_passwort
+  output_power: 8.5dB
+
+uart:
+  - id: wmz_bus
+    tx_pin: GPIO4
+    rx_pin: GPIO5
+    baud_rate: 2400
+    data_bits: 8
+    parity: EVEN
+    stop_bits: 1
+    debug:
+      direction: BOTH
+      dummy_receiver: true
+
+script:
+  - id: wmz_kanal_wechseln
+    parameters:
+      kanal: int
+    then:
+      - lambda: |-
+          const gpio_num_t tx_pins[3] = {GPIO_NUM_4, GPIO_NUM_6, GPIO_NUM_0};
+          const gpio_num_t rx_pins[3] = {GPIO_NUM_5, GPIO_NUM_7, GPIO_NUM_1};
+          if (kanal < 0 || kanal > 2) return;
+          const uart_port_t port = static_cast<uart_port_t>(id(wmz_bus)->get_hw_serial_number());
+          uart_wait_tx_done(port, pdMS_TO_TICKS(500));
+          uart_set_pin(port, tx_pins[kanal], rx_pins[kanal], UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+          for (int i = 0; i < 3; i++) {
+            if (i == kanal) {
+              gpio_set_pull_mode(rx_pins[i], GPIO_PULLUP_ONLY);
+              continue;
+            }
+            gpio_set_direction(tx_pins[i], GPIO_MODE_OUTPUT);
+            gpio_set_level(tx_pins[i], 1);
+            gpio_set_direction(rx_pins[i], GPIO_MODE_INPUT);
+            gpio_set_pull_mode(rx_pins[i], GPIO_PULLUP_ONLY);
+          }
+          uart_flush_input(port);
+          ESP_LOGI("wmz", "UART %d auf Kanal %d geschaltet (TX=GPIO%d, RX=GPIO%d)", port, kanal, tx_pins[kanal], rx_pins[kanal]);
+
+  - id: wmz_wakeup_und_abfragen
+    parameters:
+      kanal: int
+    then:
+      - script.execute:
+          id: wmz_kanal_wechseln
+          kanal: !lambda return kanal;
+      - delay: 50ms
+      - lambda: |-
+          ESP_LOGI("wmz", "Sende Wake-up-Präambel (528x 0x55) an Kanal %d ...", kanal);
+          for (int i = 0; i < 528; i++) {
+            id(wmz_bus)->write_byte(0x55);
+          }
+          id(wmz_bus)->flush();
+      - delay: 150ms
+      - uart.write:
+          id: wmz_bus
+          data: [0x10, 0x40, 0xFE, 0x3E, 0x16]
+      - delay: 300ms
+      - uart.write:
+          id: wmz_bus
+          data: [0x10, 0x5B, 0xFE, 0x59, 0x16]
+
+binary_sensor:
+  - platform: status
+    name: Verbunden
+    entity_category: diagnostic
+
+sensor:
+  - platform: wifi_signal
+    name: WLAN
+    entity_category: diagnostic
+    update_interval: 5min
+  - platform: uptime
+    name: Laufzeit
+    entity_category: diagnostic
+    update_interval: 5min
+
+button:
+  - platform: restart
+    name: Neu starten
+    entity_category: diagnostic
+  - platform: template
+    name: WMZ 1 Test-Abfrage
+    icon: mdi:magnify-scan
+    on_press:
+      - script.execute:
+          id: wmz_wakeup_und_abfragen
+          kanal: 0
+  - platform: template
+    name: WMZ 2 Test-Abfrage
+    icon: mdi:magnify-scan
+    on_press:
+      - script.execute:
+          id: wmz_wakeup_und_abfragen
+          kanal: 1
+  - platform: template
+    name: WMZ 3 Test-Abfrage
+    icon: mdi:magnify-scan
+    on_press:
+      - script.execute:
+          id: wmz_wakeup_und_abfragen
+          kanal: 2
