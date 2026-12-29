@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use these 3D models or ESPHome configurations, please cite them as below."
+type: software
+title: "ESP32-C3 Super Mini Meter Enclosures (BK-G4 M & SensoStar E)"
+abstract: "Support-free, glue-free parametric snap-fit enclosures (OpenSCAD + 3MF) and starter ESPHome configurations for BK-G4 M gas meters (Meder MK04-1A71B reed sensor) and Engelmann SensoStar E heat meters (Hichi TTL IR reader with 6x 5x2 mm magnets and clip-on protective faceplate)."
+authors:
+  - given-names: Leon
+    family-names: Wüste
+    orcid: "https://orcid.org/0009-0008-8764-7443"
+repository-code: "https://github.com/Mindstorms123/esp32-c3-meter-enclosures"
+license: PolyForm-Noncommercial-1.0.0
+keywords:
+  - ESP32-C3
+  - ESPHome
+  - Home Assistant
+  - OpenSCAD
+  - 3D printing
+  - BK-G4 M
+  - SensoStar E
+  - Hichi
