@@ -20,9 +20,9 @@ mit_c3_supermini = false;
 
 /* [Magnete (6 Stück pro Kopf, 18 Stück = 3 Köpfe)] */
 magnet_anzahl = 6;       // Anzahl Einzelmagnete im Kranz
-magnet_d = 5.0;          // Durchmesser deiner Magnete in mm (0,5 cm = 5.0 mm)
+magnet_d = 6.0;          // Durchmesser deiner Magnete in mm (Foto-Messung: ~5,9–6,0 mm!)
 magnet_h = 2.0;          // WICHTIG: Dicke kurz nachmessen! (typisch 2.0 oder 3.0 mm)
-magnet_spiel = 0.2;      // Presspassung-Aufschlag auf Durchmesser (+0.15 bis +0.25 mm)
+magnet_spiel = 0.3;      // Lockeres Einlegen (+0.3 mm; Faceplate hält alle Magnete sicher fest!)
 magnet_recess = 0.0;     // 0.0 = bündig; 0.2 = leicht versenkt (schützt Zählerglas)
 // Magnete unter dem Platinenrand (kompakt Ø ~32 mm) oder im Außenflansch (Ø ~44 mm)?
 magnete_aussen_flansch = false;
