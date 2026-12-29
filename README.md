@@ -1,5 +1,7 @@
 # Gas- & Wärmezähler-Gehäuse für ESP32-C3 Super Mini (Klick-Verschluss, ohne Kleben)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25760590.svg)](https://doi.org/10.5281/zenodo.25760590)
+
 Parametrische **3D-Druck-Gehäuse (OpenSCAD + fertige `.3mf`)** und **ESPHome-Konfigurationen** für:
 - **Gaszähler `BK-G4 M`** (`NG-4701BM0443` / `DIN EN 1359:2007`, `1 imp ≙ 0,01 m³`) mit **`Meder MK04-1A71B`** Reed-Sensor
 - **Wärmezähler `Engelmann SensoStar E`** (bis zu 3×) mit **`Hichi IR-Lesekopf TTL`** (`Ø 27 mm` Platine) + **6× `Ø 6 × 2 mm` Neodym-Magneten** *(frei anpassbar über `magnet_d` / `magnet_h`!)* + optionaler klickbarer **`0,4 mm`-Schutz-Faceplate**
