@@ -22,29 +22,31 @@
 teil = "beide_nebeneinander"; // [unterteil, deckel, beide_nebeneinander]
 
 /* [Gaszähler-Maße NG-4701BM0443 (am Foto + gedrucktem Testteil exakt nachgemessen!)] */
-gesamthoehe = 39.5;        // Laschen-Unterkante bis Metalllippe ~41,1 mm -> ~1,6 mm Luft unten!
+gesamthoehe = 42.0;        // Gesamthöhe inkl. Schraub-Stutzen (ragt 2,5 mm in die hohle Lasche!)
+arm_schulter_y = 39.5;     // Schulter/Kante des Arms bleibt auf 39,5 mm (Anschlag an der Blechkante!)
 arm_breite = 10.0;         // Breite des M5-Klemmarms (sitzt exakt mittig unterm Loch!)
+stutzen_t = 11.1;          // Tiefe des Stutzens ab Rückseite (z=0..11,1 mm, symmetrisch um Loch bei z=5,55 mm -> lässt 5 mm Kante vorn!)
 schraube_d = 4.5;          // 4,5 mm für M5-Gewinde direkt im PETG (oder 5,4 mm Durchgang)
 schraube_z_versatz = -2.5; // Loch 2,5 mm weiter Richtung Rückseite (fluchtet exakt mit Laschen-Loch!)
 c3_links_x = -5.0;         // Linke Außenkante C3-Box (~1,2 mm Luft zum Zählwerk!)
 
-/* [Einlass-Stufe & Reed-Sensor Meder MK04-1A71B (23,0 × 13,9 × 5,9 mm)] */
-reed_l = 23.0;             // Länge des Sensors
-reed_b = 13.9;             // Breite (= Tiefe von hinten nach vorne)
-reed_h = 5.9;              // Dicke (flache Seite zeigt nach oben in den Einlass!)
+/* [Einlass-Stufe & gekürzter Reed-Sensor Meder MK04-1A66B (23,0 × 5,0 × 7,0 mm, ohne Lasche!)] */
+reed_l = 23.0;             // Länge des Sensors (waagerecht in X)
+reed_b = 7.0;              // Dicke des Sensors (Tiefe von hinten nach vorne in Z)
+reed_h = 5.0;              // Höhe des Sensors (senkrecht in Y -> schmal nach oben in den IN-Z61-Schacht!)
 reed_spiel = 0.6;
-reed_mitte_x = -38.5;      // Mitte rote '0'-Rolle
+reed_mitte_x = -38.5;      // Mitte des 33-mm-IN-Z61-Schachts unter den roten Rollen
 einlass_links_x = -52.2;   // Außenkante links
 einlass_rechts_x = -22.8;  // Außenkante rechts
-einlass_oben_y = 20.0;     // Oberkante Stufen-Kopf (2,6 mm über Mittelsteg -> greift tief in Einlass!)
-steg_oben_y = 17.4;        // Oberkante Mittelsteg unter 'm³' (22,1 mm unter Lasche -> 0,5 mm Luft!)
+einlass_oben_y = 20.0;     // Oberkante schmale Sensor-Zunge (taucht hinten bei z=0..9,6 mm in IN-Z61-Schacht!)
+steg_oben_y = 17.4;        // Oberkante Grundkörper & Deckel (vordere 3 leere Kammern bleiben frei!)
 arm_unten_y = 9.9;         // Durchgehende Unterkante (~11,5 mm Luft über Metalllippe!)
 
 /* [ESP32-C3 Super Mini] */
 c3_pcb_l = 22.8;
 c3_pcb_b = 18.0;
-c3_spiel = 0.6;            // Innenraum: 23,4 (X) × 18,6 (Y) mm
-auflage_h = 1.5;           // Auflage-Leisten für Lötstellen-Luft an der Rückseite
+c3_spiel = 1.2;            // Innenraum: 24,0 (X) × 19,2 (Y) mm (mehr Luft für Lötstellen & Kabel!)
+auflage_h = 2.5;           // Auflage-Leisten (+1,0 mm extra Luft unter der Platine für Lötstellen!)
 auflage_b = 1.6;
 usb_b = 11.2;              // USB-C Ausschnitt Breite (abgerundet)
 usb_h = 4.8;               // USB-C Ausschnitt Höhe (Radius = 2,4 mm)
@@ -53,7 +55,7 @@ usb_offset_y = -0.25;      // Buchse sitzt 0,25 mm außermittig
 /* [Gehäuse & Deckel] */
 wand = 1.8;
 rueckwand = 1.6;
-innen_t = reed_b + reed_spiel;   // 14,5 mm (passt exakt für MK04-1A71B & C3 inkl. Kabel!)
+innen_t = 14.5;                  // Innen-Tiefe der C3-Box (reichlich Platz für ESP32-C3 + Lötstellen/Kabel!)
 deckel_h = 1.8;
 lippe_h = 2.0;
 lippe_spiel = 0.20;
@@ -83,17 +85,20 @@ c3_rechts_x = c3_x1 + wand;                    // +22,0 mm
 c3_oben_y = c3_in_y + 2 * wand;                // 22,2 mm (rechts vom Zählwerk -> kein Anstoßen!)
 box_t = rueckwand + innen_t;                   // 16,1 mm Tiefe Unterteil
 
-arm_hoehe = gesamthoehe - c3_oben_y;           // 17,0 mm über C3-Box
-schraubloch_tiefe = min(14.0, max(6.0, arm_hoehe - 4.0)); // lässt >= 4 mm Restwand zum C3-Fach
+arm_hoehe = arm_schulter_y - c3_oben_y;        // 17,3 mm Schulter-Arm über C3-Box
+stutzen_hoehe = gesamthoehe - arm_schulter_y;  // 2,5 mm erhöhter Schraub-Stutzen in der hohlen Lasche
+schraubloch_tiefe = min(16.0, max(6.0, (gesamthoehe - c3_oben_y) - 4.0)); // lässt >= 4 mm Restwand zum C3-Fach
 
-reed_in_x = reed_l + reed_spiel;               // 23,6 mm (passgenau für MK04-1A71B!)
-reed_in_y = reed_h + 0.5;                      // 6,4 mm (oben offen in den Einlass!)
+reed_in_x = reed_l + reed_spiel;               // 23,6 mm (passgenau für gekürzten MK04-1A66B!)
+reed_in_y = reed_h + 0.6;                      // 5,6 mm (oben offen in den IN-Z61-Schacht!)
+reed_in_z = reed_b + 0.6;                      // 7,6 mm (bündig hinten an Rückwand z=1,6..9,2 mm!)
+reed_zunge_t = rueckwand + reed_in_z + 0.4;    // 9,6 mm schmale IN-Z61-Zunge (passt in den ~11-mm-Schacht!)
 reed_x0 = reed_mitte_x - reed_in_x / 2;        // -50,3 mm
 reed_x1 = reed_mitte_x + reed_in_x / 2;        // -26,7 mm
-reed_y0 = einlass_oben_y - reed_in_y;          // 15,6 mm (3,4 mm Boden darunter)
+reed_y0 = einlass_oben_y - reed_in_y;          // 14,4 mm (massiver Sockel darunter)
 
-kanal_unten_y = 12.4;                          // Kabelkanal im Mittelsteg (2,5 mm Boden, 1,2 mm Decke)
-kanal_oben_y = 16.2;                           // 2,6 mm Überlapp zur Reed-Mulde -> Flachkabel geht knickfrei durch!
+kanal_unten_y = 12.2;                          // Kabelkanal im Mittelsteg (2,3 mm Boden, 1,0 mm Wand oben)
+kanal_oben_y = 16.4;                           // 2,0 mm Überlapp zur Reed-Mulde -> knickfrei ins C3-Fach!
 
 gesamt_b = c3_rechts_x - einlass_links_x;      // 74,2 mm Gesamtbreite
 
@@ -169,31 +174,38 @@ rast_punkte = [
     [rast_c3_rx, wand + c3_in_y, 6.0,   0]
 ];
 
-module aussen_platte(z_h) {
+module aussen_platte(z_h, mit_zunge = false) {
     // Rechte C3-Box
     translate([c3_links_x, 0, 0])
         cube([c3_rechts_x - c3_links_x, c3_oben_y, z_h]);
 
-    // Mittelsteg unter 'm³' (bleibt bei y = 19,4 mm unter der Außenkante)
-    translate([einlass_rechts_x - eps, arm_unten_y, 0])
-        cube([c3_links_x - einlass_rechts_x + 2 * eps, steg_oben_y - arm_unten_y, z_h]);
-
-    // Linker Einlass-Kopf (ragt +2,6 mm höher direkt in die Aussparung unterm Zählwerk!)
+    // Durchgehender Grundkörper links bis zur Oberkante steg_oben_y (Deckel schließt hier bündig!)
     translate([einlass_links_x, arm_unten_y, 0])
-        cube([einlass_rechts_x - einlass_links_x, einlass_oben_y - arm_unten_y, z_h]);
+        cube([c3_links_x - einlass_links_x + eps, steg_oben_y - arm_unten_y, z_h]);
+
+    // Schmale hintere IN-Z61-Zunge (nur z=0..reed_zunge_t -> passt hinten in den ~11-mm-Schacht!)
+    if (mit_zunge) {
+        translate([einlass_links_x, steg_oben_y - eps, 0])
+            cube([einlass_rechts_x - einlass_links_x, einlass_oben_y - steg_oben_y + eps, reed_zunge_t]);
+    }
 }
 
 module unterteil() {
     difference() {
         union() {
-            aussen_platte(box_t);
+            aussen_platte(box_t, mit_zunge = true);
 
             // Klemmarm direkt unter der weißen Schraubenlasche (Mitte exakt bei x = 0!)
             translate([-arm_breite / 2, c3_oben_y - eps, 0])
                 cube([arm_breite, arm_hoehe + eps, box_t]);
+
+            // Erhöhter Schraub-Stutzen (bündig an Rückseite z=0 für stützenfreien Druck,
+            // lässt vorn bei y=39,5 mm die 5-mm-Anschlagkante für die umgekantete Lasche!)
+            translate([-arm_breite / 2, arm_schulter_y - eps, 0])
+                cube([arm_breite, stutzen_hoehe + eps, stutzen_t]);
         }
 
-        // --- ESP32-C3 Super Mini Innenraum (exakt 23,4 × 18,6 mm) ---
+        // --- ESP32-C3 Super Mini Innenraum (24,0 × 19,2 mm) ---
         translate([c3_x0, wand, rueckwand])
             cube([c3_in_x, c3_in_y, innen_t + eps]);
 
@@ -205,13 +217,17 @@ module unterteil() {
                     translate([0,  (usb_b - usb_h) / 2, 0]) cylinder(d = usb_h, h = wand + 2 * eps);
                 }
 
-        // --- Passgenaue Reed-Sensor-Mulde (MK04-1A71B, oben offen in den Einlass!) ---
+        // --- Schmale Reed-Sensor-Mulde hinten an der Rückwand (z=1,6..9,2 mm, oben offen!) ---
         translate([reed_x0, reed_y0, rueckwand])
             cube([reed_in_x, reed_in_y + 2 * eps, innen_t + eps]);
 
         // Kabelkanal vom Sensor rechts durch den Mittelsteg ins C3-Fach
         translate([reed_x1 - eps, kanal_unten_y, rueckwand + 1.0])
             cube([c3_x0 - reed_x1 + 2 * eps, kanal_oben_y - kanal_unten_y, innen_t - 1.0 + eps]);
+
+        // Entlastungs-Aussparung am Kabelausgang in der Zunge (damit das Kabel knickfrei nach rechts läuft)
+        translate([reed_x1 - eps, kanal_oben_y - eps, rueckwand + 1.0])
+            cube([einlass_rechts_x - reed_x1 + 2 * eps, einlass_oben_y - kanal_oben_y + 2 * eps, innen_t - 1.0 + eps]);
 
         // --- M5-Schraubloch im Klemmarm (45°-Tropfenform, um 2,5 mm nach hinten versetzt!) ---
         translate([0, gesamthoehe - schraubloch_tiefe, box_t / 2 + schraube_z_versatz])
@@ -293,6 +309,11 @@ module deckel() {
                             rast_nase_gerade(p[2]);
                 }
             }
+
+            // Niederhalter im Deckel für den gekürzten Reed-Sensor (drückt den 7-mm-Riegel bündig
+            // hinten an z=1,6..8,6 mm in die IN-Z61-Zunge -> kein Kleben, kein Wackeln, 0 Bridges!)
+            translate([reed_x0 + 0.5, reed_y0 + 0.6, deckel_h - eps])
+                cube([reed_in_x - 1.0, steg_oben_y - (reed_y0 + 0.6) - 0.2, (innen_t - reed_b - 0.20) + eps]);
 
             // Niederhalter im Deckel (damit der ESP32-C3 kein Stück mehr klappert!)
             // 1) Breiter Block über dem stabilen Metall-USB-C-Stecker (stoppt ~0,3 mm darüber)

@@ -1,5 +1,5 @@
 # Gaszähler BK-G4 M: 1 Impuls = 0,01 m³.
-# Hardware: ESP32-C3 Super Mini. Reed-Kontakt (Meder MK04-1A71B, Schließer, ohne Polung) zwischen GPIO4 und GND.
+# Hardware: ESP32-C3 Super Mini. Reed-Kontakt (Meder MK04-1A66B, Schließer, ohne Polung) zwischen GPIO4 und GND.
 esphome:
   name: gaszaehler
   friendly_name: Gaszähler
@@ -49,18 +49,23 @@ binary_sensor:
         input: true
         pullup: true
     filters:                    # Prellen unterdrücken; bei 6 m³/h kommt höchstens alle 6 s ein Impuls
-      - delayed_on: 100ms
-      - delayed_off: 100ms
+      - delayed_on: 150ms
+      - delayed_off: 150ms
     on_press:
       - lambda: |-
           const uint32_t jetzt = millis();
+          // BK-G4 M: Qmax = 6 m³/h -> min. 6,0 s pro echtem Impuls. Alles unter 4 s ist Prellen.
+          if (id(letzter) != 0 && (jetzt - id(letzter)) < 4000) return;
           id(impulse) += 1;
           if (id(letzter) != 0) {
             id(abstand) = jetzt - id(letzter);
             id(durchfluss).publish_state(36000.0f / id(abstand));
           }
           id(letzter) = jetzt;
-      - component.update: stand
+          id(stand).update();
+          id(led_blink_ein).execute();
+    on_release:
+      - script.execute: led_blink_aus
 
 sensor:
   - platform: template
@@ -93,6 +98,31 @@ button:
   - platform: restart
     name: Neu starten
     entity_category: diagnostic
+
+output:
+  - platform: gpio
+    id: blaue_led_out
+    pin:
+      number: GPIO8
+      inverted: true            # Onboard-LED des ESP32-C3 Super Mini (active-low)
+
+script:
+  - id: led_blink_ein
+    mode: restart
+    then:
+      - output.turn_on: blaue_led_out
+      - delay: 150ms
+      - output.turn_off: blaue_led_out
+      - delay: 100ms
+      - output.turn_on: blaue_led_out
+      - delay: 150ms
+      - output.turn_off: blaue_led_out
+  - id: led_blink_aus
+    mode: restart
+    then:
+      - output.turn_on: blaue_led_out
+      - delay: 150ms
+      - output.turn_off: blaue_led_out
 
 number:                         # zum Angleichen, falls der Stand einmal abweicht
   - platform: template

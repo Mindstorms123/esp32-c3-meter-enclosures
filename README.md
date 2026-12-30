@@ -3,7 +3,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25760590.svg)](https://doi.org/10.5281/zenodo.25760590)
 
 Parametrische **3D-Druck-Gehäuse (OpenSCAD + fertige `.3mf`)** und **ESPHome-Konfigurationen** für:
-- **Gaszähler `BK-G4 M`** (`NG-4701BM0443` / `DIN EN 1359:2007`, `1 imp ≙ 0,01 m³`) mit **`Meder MK04-1A71B`** Reed-Sensor
+- **Gaszähler `BK-G4 M`** (`NG-4701BM0443` / `DIN EN 1359:2007`, `1 imp ≙ 0,01 m³`) mit gekürztem **`Meder MK04-1A66B`** Reed-Sensor (`23,0 × 5,0 × 7,0 mm`, 2-Loch-Lasche abgetrennt)
 - **Wärmezähler `Engelmann SensoStar E`** (bis zu 3×) mit **`Hichi IR-Lesekopf TTL`** (`Ø 27 mm` Platine) + **6× `Ø 6 × 2 mm` Neodym-Magneten** *(frei anpassbar über `magnet_d` / `magnet_h`!)* + optionaler klickbarer **`0,4 mm`-Schutz-Faceplate**
 - **ESP32-C3 Super Mini** Einzelgehäuse (Reserve / z. B. für Wasserzähler)
 
@@ -15,7 +15,7 @@ Parametrische **3D-Druck-Gehäuse (OpenSCAD + fertige `.3mf`)** und **ESPHome-Ko
 
 | Datei (`.3mf` / `.scad`) | Zweck | Besonderheiten |
 |---|---|---|
-| `3mf/gas-zaehler-mit-esp32_klick.3mf`<br>`scad/gaszaehler-bk-g4-c3-supermini.scad` | **Gaszähler BK-G4 M** + C3 Super Mini + `MK04-1A71B` | Stufen-L-Form (`74,2 × 39,5 × 17,9 mm`) passgenau für die `NG-4701BM0443`-Einlass-Stufe, **5-Punkt-Klick-Deckel**, **45°-Tropfenloch** für M5-Schraube, USB-C frei rechts, ESP32-Niederhalter |
+| `3mf/gas-zaehler-mit-esp32_klick.3mf`<br>`scad/gaszaehler-bk-g4-c3-supermini.scad` | **Gaszähler BK-G4 M** + C3 Super Mini + `MK04-1A66B` (gekürzt) | Stufen-L-Form (`74,8 × 42,0 × 17,9 mm`) mit schmaler **`IN-Z61`-Zunge** (`9,6 mm`) für die `NG-4701BM0443`-Mulde, **5-Punkt-Klick-Deckel**, **45°-Tropfenloch** im `2,5 mm`-Schraub-Stutzen (mit `5 mm`-Anschlagkante), USB-C frei rechts, extra Platz für C3-Lötstellen (`auflage_h = 2,5 mm`, `24,0 × 19,2 mm`), Deckel-Niederhalter |
 | `3mf/Hichi_esp32_klick.3mf`<br>`scad/hichi-kombi-c3-supermini.scad` | **WMZ 1 Kombi-Gehäuse** (Hichi IR + C3 Super Mini) | `52,2 × 31,6 × 12,4 mm`, 6× `Ø 6 × 2 mm` Magnete (`6,3 mm` Tasche), optionale **klickbare `0,4 mm`-Schutz-Faceplate**, 4× Klick-Deckel, ESP32-Niederhalter, Schlitz für 2 weitere Hichi-Köpfe |
 | `3mf/Hichi_klick.3mf`<br>`scad/hichi-lesekopf-5mm-magnete.scad` | **Hichi IR Einzelkopf** (z. B. WMZ 2 & 3) | `Ø 31,6 mm`, 6× `Ø 6 × 2 mm` Magnete (`6,3 mm` Tasche), optionale **klickbare `0,4 mm`-Schutz-Faceplate** (`Ø 11,9 mm` Sichtfeld frei), 3× Klick-Deckel |
 | `3mf/esp32-c3-supermini_klick.3mf`<br>`scad/esp32-c3-supermini-gehaeuse.scad` | **ESP32-C3 Super Mini Einzelbox** | `26,4 × 22,2 × 12,9 mm`, 3× Klick-Deckel, Montagelaschen, ESP32-Niederhalter, dünne Antennenwand (`1,2 mm`) |
@@ -29,7 +29,7 @@ Parametrische **3D-Druck-Gehäuse (OpenSCAD + fertige `.3mf`)** und **ESPHome-Ko
 | Bauteil | Maße / Hinweis | Bezugsquelle (Beispiel) |
 |---|---|---|
 | **Hichi IR-Lesekopf TTL** | `Ø 27 mm` Platine, `GND \| VCC \| RX \| TX`, `3,3 V` | [eBay-Artikel `314015558154`](https://www.ebay.de/itm/314015558154) |
-| **Standex-Meder `MK04-1A71B`** Reed-Sensor | `23,0 × 13,9 × 5,9 mm`, Schließer (Form A) | [eBay-Artikel `147738659094`](https://www.ebay.de/itm/147738659094) *(ggf. nach `MK04-1A71B` suchen, falls Link abläuft)* |
+| **Standex-Meder `MK04-1A66B`** Reed-Sensor *(ohne 2-Loch-Lasche)* | `23,0 × 5,0 × 7,0 mm` nach Abtrennen der Lasche, Schließer (Form A) – passt bündig in die `IN-Z61`-Mulde | [eBay-Artikel `147738659094`](https://www.ebay.de/itm/147738659094) *(ggf. nach `MK04-1A66B` suchen, falls Link abläuft)* |
 | **ESP32-C3 Super Mini** | PCB `22,8 × 18,0 × 1,01 mm` (mit USB-C & Keramik-Antenne) | Handel / AliExpress / Amazon |
 | **Neodym-Magnete `Ø 6 × 2 mm`** *(Standard in `.3mf`)* | 6× pro Hichi-Kopf (Taschen-Ø `6,3 mm`; **jede andere Größe einfach über `magnet_d` / `magnet_h` in OpenSCAD anpassen!**) | Handel / Baumarkt / Amazon |
 | **M5-Schraube** (~15–20 mm) | Für den Gaszähler-Klemmarm (schneidet selbst ins PETG-Tropfenloch) | Baumarkt |
@@ -53,7 +53,7 @@ Parametrische **3D-Druck-Gehäuse (OpenSCAD + fertige `.3mf`)** und **ESPHome-Ko
 ## Verdrahtung & Sicherheit
 
 ### Gaszähler (`esphome/gaszaehler.example.yaml`)
-- `MK04-1A71B` (Kabel auf ~8–10 cm kürzen) an **`GPIO4` + `GND`** (**Polung egal**).
+- `MK04-1A66B` (2-Loch-Lasche vorsichtig abtrennen, 1 mm Rand zum Balken lassen; Kabel auf ~8–10 cm kürzen) an **`GPIO4` + `GND`** (**Polung egal**). Blaue Onboard-LED (`GPIO8`) blinkt **2×** beim Schließen und **1×** beim Öffnen.
 - ⚠️ **Den im Reed-Set beiliegenden weißen `MEDER M5`-Magneten nur auf dem Schreibtisch testen – niemals an den Gaszähler halten!**
 - Vor dem Hinzufügen ins Home-Assistant-Energie-Dashboard erst den realen Zählerstand über **`Zählerstand setzen`** eintragen.
 
