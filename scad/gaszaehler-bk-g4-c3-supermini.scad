@@ -38,7 +38,8 @@ reed_spiel = 0.6;
 reed_mitte_x = -38.5;      // Mitte des 33-mm-IN-Z61-Schachts unter den roten Rollen
 einlass_links_x = -52.2;   // Außenkante links
 einlass_rechts_x = -22.8;  // Außenkante rechts
-einlass_oben_y = 20.0;     // Oberkante schmale Sensor-Zunge (taucht hinten bei z=0..9,6 mm in IN-Z61-Schacht!)
+einlass_oben_y = 21.8;     // Oberkante schmale Sensor-Zunge (Sensor ragt bis y=23,0 mm direkt in die Mulde!)
+reed_y0_wunsch = 18.0;     // Unterkante MK04-1A66B (exakt aus Foto vom 30.12.2026: +3,6 mm höher als vorher!)
 steg_oben_y = 17.4;        // Oberkante Grundkörper & Deckel (vordere 3 leere Kammern bleiben frei!)
 arm_unten_y = 9.9;         // Durchgehende Unterkante (~11,5 mm Luft über Metalllippe!)
 
@@ -95,10 +96,10 @@ reed_in_z = reed_b + 0.6;                      // 7,6 mm (bündig hinten an Rüc
 reed_zunge_t = rueckwand + reed_in_z + 0.4;    // 9,6 mm schmale IN-Z61-Zunge (passt in den ~11-mm-Schacht!)
 reed_x0 = reed_mitte_x - reed_in_x / 2;        // -50,3 mm
 reed_x1 = reed_mitte_x + reed_in_x / 2;        // -26,7 mm
-reed_y0 = einlass_oben_y - reed_in_y;          // 14,4 mm (massiver Sockel darunter)
+reed_y0 = reed_y0_wunsch;                      // 18,0 mm (Sensor sitzt bei y=18,0..23,0 mm -> exakte Schalt-Position!)
 
 kanal_unten_y = 12.2;                          // Kabelkanal im Mittelsteg (2,3 mm Boden, 1,0 mm Wand oben)
-kanal_oben_y = 16.4;                           // 2,0 mm Überlapp zur Reed-Mulde -> knickfrei ins C3-Fach!
+kanal_oben_y = 16.4;                           // führt ins C3-Fach (mit senkrechtem Fallschacht ab reed_x1!)
 
 gesamt_b = c3_rechts_x - einlass_links_x;      // 74,2 mm Gesamtbreite
 
@@ -217,17 +218,23 @@ module unterteil() {
                     translate([0,  (usb_b - usb_h) / 2, 0]) cylinder(d = usb_h, h = wand + 2 * eps);
                 }
 
-        // --- Schmale Reed-Sensor-Mulde hinten an der Rückwand (z=1,6..9,2 mm, oben offen!) ---
+        // --- Schmale Reed-Sensor-Mulde hinten an der Rückwand (z=1,6..9,2 mm, y=18,0..23,0 mm, oben offen!) ---
         translate([reed_x0, reed_y0, rueckwand])
             cube([reed_in_x, reed_in_y + 2 * eps, innen_t + eps]);
+
+        // Vordere Aufnahme für den Deckel-Niederhalter-Fuß (y=15,8..18,0 mm, z=8,6..16,1 mm)
+        // -> lässt einen 8,6 mm tiefen massiven Boden unter dem Sensor stehen und verhindert Kollision!
+        translate([reed_x0 + 0.3, steg_oben_y - 1.6, rueckwand + reed_b])
+            cube([reed_in_x - 0.6, (reed_y0 - (steg_oben_y - 1.6)) + eps, (innen_t - reed_b) + eps]);
 
         // Kabelkanal vom Sensor rechts durch den Mittelsteg ins C3-Fach
         translate([reed_x1 - eps, kanal_unten_y, rueckwand + 1.0])
             cube([c3_x0 - reed_x1 + 2 * eps, kanal_oben_y - kanal_unten_y, innen_t - 1.0 + eps]);
 
-        // Entlastungs-Aussparung am Kabelausgang in der Zunge (damit das Kabel knickfrei nach rechts läuft)
-        translate([reed_x1 - eps, kanal_oben_y - eps, rueckwand + 1.0])
-            cube([einlass_rechts_x - reed_x1 + 2 * eps, einlass_oben_y - kanal_oben_y + 2 * eps, innen_t - 1.0 + eps]);
+        // Senkrechter Kabel-Fallschacht direkt rechts neben der Sensor-Mulde (y=12,2..21,8 mm)
+        // -> das weiße Zwillingskabel fällt knickfrei vom hochgesetzten Sensor in den Mittelsteg-Kanal!
+        translate([reed_x1 - eps, kanal_unten_y - eps, rueckwand + 1.0])
+            cube([einlass_rechts_x - reed_x1 + 2 * eps, einlass_oben_y - kanal_unten_y + 2 * eps, innen_t - 1.0 + eps]);
 
         // --- M5-Schraubloch im Klemmarm (45°-Tropfenform, um 2,5 mm nach hinten versetzt!) ---
         translate([0, gesamthoehe - schraubloch_tiefe, box_t / 2 + schraube_z_versatz])
@@ -310,10 +317,10 @@ module deckel() {
                 }
             }
 
-            // Niederhalter im Deckel für den gekürzten Reed-Sensor (drückt den 7-mm-Riegel bündig
-            // hinten an z=1,6..8,6 mm in die IN-Z61-Zunge -> kein Kleben, kein Wackeln, 0 Bridges!)
-            translate([reed_x0 + 0.5, reed_y0 + 0.6, deckel_h - eps])
-                cube([reed_in_x - 1.0, steg_oben_y - (reed_y0 + 0.6) - 0.2, (innen_t - reed_b - 0.20) + eps]);
+            // Niederhalter im Deckel für den hochgesetzten Reed-Sensor (y=18,0..20,6 mm bleibt unter der
+            // weißen Zählwerk-Kante bei ~21,2 mm; Fuß ab y=16,0 mm verankert fest an der Deckelplatte!)
+            translate([reed_x0 + 0.5, steg_oben_y - 1.4, deckel_h - eps])
+                cube([reed_in_x - 1.0, 20.6 - (steg_oben_y - 1.4), (innen_t - reed_b - 0.20) + eps]);
 
             // Niederhalter im Deckel (damit der ESP32-C3 kein Stück mehr klappert!)
             // 1) Breiter Block über dem stabilen Metall-USB-C-Stecker (stoppt ~0,3 mm darüber)
