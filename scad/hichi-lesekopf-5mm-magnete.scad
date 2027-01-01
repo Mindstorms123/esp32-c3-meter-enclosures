@@ -13,7 +13,7 @@
 // Welches Teil soll erzeugt werden?
 teil = "beide_nebeneinander"; // [unterteil, deckel, faceplate, c3_fach, beide_nebeneinander, alle]
 // Klick-Faceplate über den 6 Magneten (schützt Wärmezähler & hält Magnete ohne Kleben!)
-mit_faceplate = true;
+mit_faceplate = false;
 faceplate_h = 0.4;       // 2 saubere PETG-Schichten (0,2 mm) -> volle Magnetkraft, top Schutz!
 // Bei true: Deckel erhält ein Kabel-Loch in der Mitte + separates C3-Fach (ohne Stützen druckbar)
 mit_c3_supermini = false;
@@ -22,14 +22,18 @@ mit_c3_supermini = false;
 magnet_anzahl = 6;       // Anzahl Einzelmagnete im Kranz
 magnet_d = 6.0;          // Durchmesser deiner Magnete in mm (Foto-Messung: ~5,9–6,0 mm!)
 magnet_h = 2.0;          // WICHTIG: Dicke kurz nachmessen! (typisch 2.0 oder 3.0 mm)
-magnet_spiel = 0.3;      // Lockeres Einlegen (+0.3 mm; Faceplate hält alle Magnete sicher fest!)
+magnet_spiel = 0.05;     // Leichte Presspassung (+0.05 mm -> 6,05 mm: Magnete lassen sich leicht reindrücken & sitzen fest!)
 magnet_recess = 0.0;     // 0.0 = bündig; 0.2 = leicht versenkt (schützt Zählerglas)
 // Magnete unter dem Platinenrand (kompakt Ø ~32 mm) oder im Außenflansch (Ø ~44 mm)?
 magnete_aussen_flansch = false;
 
 /* [Hichi IR-Platine] */
-pcb_d = 27.0;            // Außendurchmesser der runden Hichi-TTL-Platine
-pcb_spiel = 0.6;         // Spiel für einfaches Einlegen
+pcb_d = 28.2;            // Foto-Messung: tatsächlicher Platinen-Ø ist ~28,2 mm (vorher 27,0 war zu eng!)
+pcb_spiel = 0.6;         // Spiel für entspanntes Einlegen (Innenraum 28,8 mm)
+pcb_kerbe_winkel = [90, 270]; // Halbe Rand-Löcher links/rechts (Verdrehsicherung!)
+pcb_kerbe_d = 2.8;       // Passnase Ø 2,8 mm für die ~3,4-mm-Halblöcher der Platine
+pcb_kerbe_tiefe = 1.2;   // Überstand in die Platinen-Kammer
+pcb_kerbe_h = 3.2;       // Höhe über Platinen-Boden (endet weit unter der Deckel-Lippe!)
 pcb_raum_h = 6.5;        // Innenhöhe für Platine + Lötstellen/Kabelabgang
 ir_fenster_d = 14.0;     // Zentrales Fenster für die 2 IR-Dioden
 trennwand_h = 0.6;       // Isolierschicht zwischen Magneten und Platinen-Unterseite
@@ -96,8 +100,20 @@ module magnet_taschen() {
     for (i = [0 : magnet_anzahl - 1]) {
         angle = i * 360 / magnet_anzahl;
         rotate([0, 0, angle])
-            translate([magnet_ring_r, 0, -eps])
+            translate([magnet_ring_r, 0, -eps]) {
                 cylinder(d = magnet_tasche_d, h = magnet_tasche_h + eps);
+                // Kleine Einführ-Fase unten für leichtes, gerades Reindrücken
+                cylinder(d1 = magnet_tasche_d + 0.5, d2 = magnet_tasche_d, h = 0.4 + eps);
+            }
+    }
+}
+
+// 2× halbrunde Passnasen (greifen in die halben Löcher am Rand der Hichi-Platine -> verdrehsicher!)
+module pcb_verdrehschutz(z_start) {
+    for (ang = pcb_kerbe_winkel) {
+        rotate([0, 0, ang])
+            translate([pcb_raum_d / 2 - pcb_kerbe_tiefe + pcb_kerbe_d / 2, 0, z_start - eps])
+                cylinder(d = pcb_kerbe_d, h = pcb_kerbe_h + eps);
     }
 }
 
@@ -234,6 +250,13 @@ module unterteil() {
                     fp_nut_bogen(ir_fenster_d / 2, fp_bogen + 4);
             }
         }
+    }
+
+    // 2× Verdrehschutz-Nasen für die halben Rand-Löcher der Hichi-Platine (90° & 270°)
+    intersection() {
+        translate([0, 0, boden_h - eps])
+            cylinder(d = pcb_raum_d + 0.4, h = pcb_kerbe_h + 0.2);
+        pcb_verdrehschutz(boden_h);
     }
 }
 

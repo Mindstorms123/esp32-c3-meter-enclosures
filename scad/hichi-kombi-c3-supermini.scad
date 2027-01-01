@@ -3,9 +3,10 @@
 //   Rechts: ESP32-C3 Super Mini (exakt nach esp32-c3-supermini.step)
 //   Dazu:   1 gemeinsamer Steckdeckel für beide Kammern
 //
-//   - 1× Kombi-Gehäuse drucken (WMZ 1 + ESP32-C3 Super Mini)
+// Passend für dein Setup:
+//   - 1× DIESES Kombi-Gehäuse drucken (WMZ 1 + C3 Super Mini #2)
 //   - 2× hichi-lesekopf-5mm-magnete.scad drucken (WMZ 2 & WMZ 3, nur Sensor + Magnete)
-//   - 1× gaszaehler-bk-g4-c3-supermini.scad (Gaszähler BK-G4 M + C3 Super Mini)
+//   - 1× Gaszähler-Halter BK-G4 M + C3 Super Mini (fertige Printables/Thingiverse-Vorlage)
 //
 // Nutzung in MakerWorld Parametric Model Maker:
 //   Datei hochladen -> Generate -> 3MF/STL -> in Bambu Studio (PETG, 0.2 mm, OHNE Stützen) drucken.
@@ -13,19 +14,23 @@
 /* [Ausgabe] */
 teil = "beide_nebeneinander"; // [unterteil, deckel, faceplate, beide_nebeneinander]
 // Klick-Faceplate über den 6 Magneten (schützt Wärmezähler & hält Magnete ohne Kleben!)
-mit_faceplate = true;
+mit_faceplate = false;
 faceplate_h = 0.4;       // 2 saubere PETG-Schichten (0,2 mm) -> volle Magnetkraft, top Schutz!
 
 /* [Magnete (6 Stück pro Kopf, 18 Stück = 3 Köpfe)] */
 magnet_anzahl = 6;
 magnet_d = 6.0;          // Durchmesser deiner Magnete in mm (Foto-Messung: ~5,9–6,0 mm!)
 magnet_h = 2.0;          // 0,2 cm Dicke (kurz nachmessen, falls 3,0 mm!)
-magnet_spiel = 0.3;      // Lockeres Einlegen (+0.3 mm; Faceplate hält alle Magnete sicher fest!)
+magnet_spiel = 0.05;     // Leichte Presspassung (+0.05 mm -> 6,05 mm: Magnete lassen sich leicht reindrücken & sitzen fest!)
 magnet_recess = 0.0;     // 0.0 = bündig; 0.2 = leicht versenkt
 
 /* [Hichi IR-Platine (links)] */
-pcb_d = 27.0;
-pcb_spiel = 0.6;
+pcb_d = 28.2;            // Foto-Messung: tatsächlicher Platinen-Ø ist ~28,2 mm (vorher 27,0 war zu eng!)
+pcb_spiel = 0.6;         // Innenraum: 28,8 mm für entspanntes Einlegen
+pcb_kerbe_winkel = [90, 270]; // Halbe Rand-Löcher links/rechts quer zur ESP32-Achse (Verdrehsicherung!)
+pcb_kerbe_d = 2.8;       // Passnase Ø 2,8 mm für die ~3,4-mm-Halblöcher der Platine
+pcb_kerbe_tiefe = 1.2;   // Überstand in die Platinen-Kammer
+pcb_kerbe_h = 3.2;       // Höhe über Platinen-Boden (endet weit unter der Deckel-Lippe!)
 ir_fenster_d = 14.0;
 trennwand_h = 0.6;       // Isolierschicht zwischen Magneten und Platine
 
@@ -83,11 +88,11 @@ hichi_raum_h = unterteil_h - hichi_boden_h;
 magnet_tasche_d = magnet_d + magnet_spiel;
 magnet_tasche_h = magnet_h + magnet_recess;
 magnet_ring_r = ir_fenster_d / 2 + 1.0 + magnet_tasche_d / 2;
-aussen_d = pcb_raum_d + 2 * 2.0;  // 31.6 mm runder Sensorkopf
+aussen_d = pcb_raum_d + 2 * 2.0;  // 32.8 mm runder Sensorkopf (2 mm Wand bei Ø 28,8 mm Kammer)
 
 in_x = c3_pcb_b + c3_spiel;       // 18.6 mm
 in_y = c3_pcb_l + c3_spiel;       // 23.4 mm
-c3_x0 = 16.0;                     // Trennwand zur Hichi-Kammer = 2.2 mm dick
+c3_x0 = 16.6;                     // Trennwand zur Hichi-Kammer = 2.2 mm dick (angepasst an pcb_raum_d = 28.8!)
 c3_x1 = c3_x0 + in_x;             // 34.6 mm
 c3_y0 = -in_y / 2;                // -11.7 mm (USB-C Seite)
 c3_y1 =  in_y / 2;                // +11.7 mm (Antennen-Seite)
@@ -109,8 +114,20 @@ module aussen_profil(h) {
 module magnet_taschen() {
     for (i = [0 : magnet_anzahl - 1]) {
         rotate([0, 0, i * 360 / magnet_anzahl])
-            translate([magnet_ring_r, 0, -eps])
+            translate([magnet_ring_r, 0, -eps]) {
                 cylinder(d = magnet_tasche_d, h = magnet_tasche_h + eps);
+                // Kleine Einführ-Fase unten für leichtes, gerades Reindrücken
+                cylinder(d1 = magnet_tasche_d + 0.5, d2 = magnet_tasche_d, h = 0.4 + eps);
+            }
+    }
+}
+
+// 2× halbrunde Passnasen (greifen in die halben Löcher am Rand der Hichi-Platine -> verdrehsicher!)
+module pcb_verdrehschutz(z_start) {
+    for (ang = pcb_kerbe_winkel) {
+        rotate([0, 0, ang])
+            translate([pcb_raum_d / 2 - pcb_kerbe_tiefe + pcb_kerbe_d / 2, 0, z_start - eps])
+                cylinder(d = pcb_kerbe_d, h = pcb_kerbe_h + eps);
     }
 }
 
@@ -292,6 +309,13 @@ module unterteil() {
                     fp_nut_bogen(ir_fenster_d / 2, fp_bogen + 4);
             }
         }
+    }
+
+    // 2× Verdrehschutz-Nasen für die halben Rand-Löcher der Hichi-Platine (90° & 270°)
+    intersection() {
+        translate([0, 0, hichi_boden_h - eps])
+            cylinder(d = pcb_raum_d + 0.4, h = pcb_kerbe_h + 0.2);
+        pcb_verdrehschutz(hichi_boden_h);
     }
 
     // Auflage-Leisten links & rechts im C3-Fach (Mitte bleibt frei für Lötstellen)
