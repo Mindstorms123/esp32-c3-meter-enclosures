@@ -69,4 +69,4 @@ Parametrische **3D-Druck-Gehäuse (OpenSCAD + fertige `.3mf`)** und **ESPHome-Ko
 
 ## Lizenz / License
 
-- **PolyForm Noncommercial License 1.0.0** (siehe [`LICENSE`](LICENSE)) – frei für private, nicht-kommerzielle Nutzung. *(Hinweis: Auf MakerWorld entsprechend **Standard Digital File License** oder **CC BY-NC-SA 4.0** wählen.)*
+- **PolyForm Noncommercial License 1.0.0** (siehe [`LICENSE`](LICENSE)) – frei für private, nicht-kommerzielle Nutzung.
